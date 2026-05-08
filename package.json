@@ -1,0 +1,9 @@
+{
+  "name": "porto-digital-amazonico",
+  "version": "1.0.0",
+  "description": "Plataforma que conecta produtores amazônicos a empreendedores",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js"
+  }
+}

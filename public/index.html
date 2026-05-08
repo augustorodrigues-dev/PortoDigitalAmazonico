@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Porto Digital Amazonico</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- MODAL ROTA -->
+<div id="modal-rota" class="modal-overlay oculto" onclick="if(event.target===this)fecharModalRota()">
+  <div class="modal-box">
+    <h3 class="modal-titulo">Registrar Rota de Entrega</h3>
+    <div class="campo">
+      <label>Ponto de partida</label>
+      <input type="text" id="rota-origem" placeholder="Ex: Sitio Boa Vista, Moju"/>
+    </div>
+    <div class="campo">
+      <label>Destino</label>
+      <input type="text" id="rota-destino" placeholder="Ex: Restaurante Sabores, Belem"/>
+    </div>
+    <div class="campo">
+      <label>Meio de transporte</label>
+      <select id="rota-transporte">
+        <option value="Barco">Barco</option>
+        <option value="Caminhao">Caminhao</option>
+        <option value="Carro">Carro</option>
+        <option value="Moto">Moto</option>
+        <option value="A pe">A pe</option>
+      </select>
+    </div>
+    <div class="modal-acoes">
+      <button class="btn-secundario" onclick="fecharModalRota()">Cancelar</button>
+      <button class="btn-confirmar verde" onclick="confirmarRota()">Confirmar Rota</button>
+    </div>
+  </div>
+</div>
+
+<!-- TELA INICIO -->
+<div id="tela-inicio" class="tela ativa">
+  <div class="inicio-topo">
+    <div class="logo-bloco">
+      <div class="logo-marca">PDA</div>
+      <div>
+        <div class="logo-titulo">Porto Digital Amazonico</div>
+        <div class="logo-sub">Moju · Para · Brasil</div>
+      </div>
+    </div>
+  </div>
+  <div class="inicio-corpo">
+    <p class="inicio-chamada">Quem e voce?</p>
+    <div class="inicio-botoes">
+      <button class="btn-papel verde" onclick="irPara('tela-produtor-login')">
+        <div class="papel-icone">P</div>
+        <div class="papel-texto">Sou Produtor</div>
+        <div class="papel-desc">Cadastre produtos e gerencie pedidos</div>
+      </button>
+      <button class="btn-papel laranja" onclick="irPara('tela-empreendedor-login')">
+        <div class="papel-icone">E</div>
+        <div class="papel-texto">Sou Empreendedor</div>
+        <div class="papel-desc">Explore o mercado e faca pedidos</div>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN PRODUTOR -->
+<div id="tela-produtor-login" class="tela">
+  <div class="cabecalho verde">
+    <button class="btn-voltar" onclick="irPara('tela-inicio')">Voltar</button>
+    <h2>Produtores</h2>
+  </div>
+  <div class="corpo">
+    <p class="instrucao">Selecione seu nome:</p>
+    <div id="lista-produtores" class="lista-selecao"></div>
+    <button class="btn-novo" onclick="irPara('tela-novo-produtor')">+ Cadastrar Novo Produtor</button>
+  </div>
+</div>
+
+<!-- NOVO PRODUTOR -->
+<div id="tela-novo-produtor" class="tela">
+  <div class="cabecalho verde">
+    <button class="btn-voltar" onclick="irPara('tela-produtor-login')">Voltar</button>
+    <h2>Novo Produtor</h2>
+  </div>
+  <div class="corpo">
+    <div class="campo">
+      <label>Nome completo</label>
+      <input type="text" id="np-nome" placeholder="Ex: Maria das Gracas"/>
+    </div>
+    <div class="campo">
+      <label>Cidade / Regiao</label>
+      <input type="text" id="np-regiao" placeholder="Ex: Moju, PA"/>
+    </div>
+    <button class="btn-confirmar verde" onclick="cadastrarProdutor()">Cadastrar</button>
+  </div>
+</div>
+
+<!-- PAINEL PRODUTOR -->
+<div id="tela-painel-produtor" class="tela">
+  <div class="cabecalho verde">
+    <button class="btn-voltar" onclick="irPara('tela-produtor-login')">Sair</button>
+    <h2 id="produtor-titulo">Meu Painel</h2>
+    <div style="flex:1"></div>
+    <div class="notif-wrap">
+      <button class="btn-atualizar" onclick="carregarPedidosProdutor()">Atualizar</button>
+      <span id="badge-pedidos" class="badge-notif" style="display:none"></span>
+    </div>
+  </div>
+
+  <div id="painel-produtor" class="corpo">
+    <!-- ABAS -->
+    <div class="abas">
+      <button class="btn-aba ativa" onclick="mudarAba('produtor','estoque')">Estoque</button>
+      <button class="btn-aba" onclick="mudarAba('produtor','pedidos')">Pedidos</button>
+    </div>
+
+    <!-- ABA ESTOQUE -->
+    <div id="aba-produtor-estoque" class="aba-conteudo">
+      <h3 class="secao-titulo">Cadastrar Produto</h3>
+      <div class="campo">
+        <label>Nome do produto</label>
+        <input type="text" id="prod-nome" placeholder="Ex: Cacau, Acai, Mandioca..."/>
+      </div>
+      <div class="linha-campos">
+        <div class="campo flex1">
+          <label>Unidade</label>
+          <select id="prod-unidade">
+            <option value="kg">kg</option>
+            <option value="litro">litro</option>
+            <option value="unidade">unidade</option>
+            <option value="caixa">caixa</option>
+            <option value="saco">saco</option>
+          </select>
+        </div>
+        <div class="campo flex2">
+          <label>Preco (R$)</label>
+          <input type="number" id="prod-preco" placeholder="0,00" min="0" step="0.01"/>
+        </div>
+        <div class="campo flex2">
+          <label>Quantidade</label>
+          <input type="number" id="prod-estoque" placeholder="0" min="1"/>
+        </div>
+      </div>
+      <button class="btn-confirmar verde" onclick="cadastrarProduto()">Adicionar ao Estoque</button>
+
+      <h3 class="secao-titulo" style="margin-top:1.5rem">Seus Produtos</h3>
+      <div id="estoque-lista" class="lista-produtos"></div>
+    </div>
+
+    <!-- ABA PEDIDOS -->
+    <div id="aba-produtor-pedidos" class="aba-conteudo oculto">
+      <h3 class="secao-titulo">Aguardando sua resposta</h3>
+      <div id="prod-pedidos-aguardando" class="lista-produtos"></div>
+
+      <h3 class="secao-titulo" style="margin-top:1.5rem">Aceitos - Registrar Rota</h3>
+      <div id="prod-pedidos-andamento" class="lista-produtos"></div>
+
+      <h3 class="secao-titulo" style="margin-top:1.5rem">Concluidos</h3>
+      <div id="prod-pedidos-concluidos" class="lista-produtos"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN EMPREENDEDOR -->
+<div id="tela-empreendedor-login" class="tela">
+  <div class="cabecalho laranja">
+    <button class="btn-voltar" onclick="irPara('tela-inicio')">Voltar</button>
+    <h2>Empreendedores</h2>
+  </div>
+  <div class="corpo">
+    <p class="instrucao">Selecione seu nome:</p>
+    <div id="lista-empreendedores" class="lista-selecao"></div>
+    <button class="btn-novo" onclick="irPara('tela-novo-empreendedor')">+ Cadastrar Novo Empreendedor</button>
+  </div>
+</div>
+
+<!-- NOVO EMPREENDEDOR -->
+<div id="tela-novo-empreendedor" class="tela">
+  <div class="cabecalho laranja">
+    <button class="btn-voltar" onclick="irPara('tela-empreendedor-login')">Voltar</button>
+    <h2>Novo Empreendedor</h2>
+  </div>
+  <div class="corpo">
+    <div class="campo">
+      <label>Nome do negocio</label>
+      <input type="text" id="ne-nome" placeholder="Ex: Restaurante Sabores do Para"/>
+    </div>
+    <div class="campo">
+      <label>Setor</label>
+      <input type="text" id="ne-setor" placeholder="Ex: Gastronomia, Exportacao..."/>
+    </div>
+    <button class="btn-confirmar laranja" onclick="cadastrarEmpreendedor()">Cadastrar</button>
+  </div>
+</div>
+
+<!-- PAINEL EMPREENDEDOR -->
+<div id="tela-painel-empreendedor" class="tela">
+  <div class="cabecalho laranja">
+    <button class="btn-voltar" onclick="irPara('tela-empreendedor-login')">Sair</button>
+    <h2 id="emp-titulo">Meu Painel</h2>
+    <div style="flex:1"></div>
+    <button class="btn-atualizar" onclick="carregarMercado();carregarPedidosEmpreendedor()">Atualizar</button>
+  </div>
+
+  <div id="painel-empreendedor" class="corpo">
+    <!-- ABAS -->
+    <div class="abas">
+      <button class="btn-aba ativa" onclick="mudarAba('empreendedor','mercado')">Mercado</button>
+      <button class="btn-aba" onclick="mudarAba('empreendedor','meus-pedidos')">Meus Pedidos</button>
+    </div>
+
+    <!-- ABA MERCADO -->
+    <div id="aba-empreendedor-mercado" class="aba-conteudo">
+      <h3 class="secao-titulo">Produtos Disponiveis</h3>
+      <div id="mercado-lista" class="lista-mercado"></div>
+    </div>
+
+    <!-- ABA MEUS PEDIDOS -->
+    <div id="aba-empreendedor-meus-pedidos" class="aba-conteudo oculto">
+      <h3 class="secao-titulo">Aguardando resposta do produtor</h3>
+      <div id="emp-pedidos-aguardando" class="lista-produtos"></div>
+
+      <h3 class="secao-titulo" style="margin-top:1.5rem">Em andamento</h3>
+      <div id="emp-pedidos-andamento" class="lista-produtos"></div>
+
+      <h3 class="secao-titulo" style="margin-top:1.5rem">Concluidos</h3>
+      <div id="emp-pedidos-concluidos" class="lista-produtos"></div>
+
+      <div id="sec-recusados" style="display:none">
+        <h3 class="secao-titulo" style="margin-top:1.5rem">Recusados</h3>
+        <div id="emp-pedidos-recusados" class="lista-produtos"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
